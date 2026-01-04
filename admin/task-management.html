@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Management - Admin LaporDesa</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Admin Styles -->
+    <link rel="stylesheet" href="css/admin.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/table.css">
+    <link rel="stylesheet" href="css/task-management.css">
+    <link rel="icon" type="image/png" href="img/67fdchchgc.png">
+</head>
+<body class="admin-layout">
+    <!-- Sidebar Component -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <i style="font-size: 1.5rem; color: #0066CC;"class="fa-solid fa-city"></i>
+                <span>LaporDesa</span>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fa-solid fa-border-all"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="task-management.html" class="nav-item active">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Task Management</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="admin-profile">
+                <div class="profile-avatar">AD</div>
+                <div class="profile-info">
+                    <div class="profile-name">Admin Desa</div>
+                    <div class="profile-role">Administrator</div>
+                </div>
+            </div>
+            <button class="btn-logout" onclick="logout()">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar Component -->
+        <header class="top-bar">
+            <h1 class="page-title">Task Management</h1>
+            
+            <div class="top-bar-actions">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    <!-- Task Search -->
+                    <input type="text" id="taskSearch" placeholder="Search tasks...">
+                </div>
+
+                <button class="notification-btn">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="notification-badge">0</span>
+                </button>
+
+                <button class="btn-primary" onclick="openAssignModal()">
+                    <i class="fa-solid fa-plus"></i>
+                    Tugaskan Laporan
+                </button>
+            </div>
+        </header>
+
+        <!-- Task Stats -->
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span class="stat-label">Total Laporan</span>
+                <div class="stat-value">0</div>
+            </div>
+
+            <div class="stat-card stat-pending">
+                <span class="stat-label">Belum Dikerjakan</span>
+                <div class="stat-value">0</div>
+            </div>
+
+            <div class="stat-card stat-progress">
+                <span class="stat-label">Sedang Dikerjakan</span>
+                <div class="stat-value">2</div>
+            </div>
+
+            <div class="stat-card stat-resolved">
+                <span class="stat-label">Selesai Dikerjakan</span>
+                <div class="stat-value">2</div>
+            </div>
+        </section>
+
+        <!-- Task Board -->
+        <section class="task-board">
+            <!-- Column: Prioritas Tinggi -->
+            <div class="task-column column-high">
+                <div class="column-header">
+                    <h3><i class="fa-solid fa-arrow-up"></i> Prioritas: Tinggi</h3>
+                    <span class="task-count">0</span>
+                </div>
+                <div class="task-list" id="prioritasTinggi"></div>
+            </div>
+
+            <!-- Column: Prioritas Sedang -->
+            <div class="task-column column-medium">
+                <div class="column-header">
+                    <h3><i class="fa-solid fa-minus"></i> Prioritas: Sedang</h3>
+                    <span class="task-count">2</span>
+                </div>
+                <div class="task-list" id="prioritasSedang"></div>
+            </div>
+
+            <!-- Column: Prioritas Rendah -->
+            <div class="task-column column-low">
+                <div class="column-header">
+                    <h3><i class="fa-solid fa-arrow-down"></i> Prioritas: Rendah</h3>
+                    <span class="task-count">2</span>
+                </div>
+                <div class="task-list" id="prioritasRendah"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Assign Task Modal -->
+    <div id="assignModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tugaskan Laporan</h2>
+            </div>
+            <form id="assignTaskForm" class="modal-body">
+                <div class="form-group">
+                    <label for="reportSelect">Pilih Laporan <span class="required">*</span></label>
+                    <select id="reportSelect" required>
+                        <option value="">Pilih laporan...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="assigneeSelect">Tugaskan Ke <span class="required">*</span></label>
+                    <select id="assigneeSelect" required>
+                        <option value="">Pilih petugas...</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="prioritySelect">Level Prioritas <span class="required">*</span></label>
+                    <select id="prioritySelect" required>
+                        <option value="">Pilih prioritas...</option>
+                        <option value="tinggi">Tinggi</option>
+                        <option value="sedang">Sedang</option>
+                        <option value="rendah">Rendah</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="dueDate">Batas Waktu</label>
+                    <input type="date" id="dueDate">
+                </div>
+
+                <div class="form-group">
+                    <label for="taskNotes">Catatan Tambahan</label>
+                    <textarea id="taskNotes" rows="3" placeholder="Tambahkan catatan atau instruksi khusus..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="sendNotification" checked>
+                        <span>Kirim notifikasi ke petugas</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeAssignModal()">Batal</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Tugaskan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- View Task Details Modal -->
+    <div id="viewModal" class="modal">
+        <div class="modal-content modal-large">
+            <div class="modal-header">
+                <h2>Detail Laporan</h2>
+            </div>
+            <div class="modal-body">
+                <div id="viewTaskContent" class="detail-section">
+                    <div class="empty-state">
+                        <p>Pilih laporan pada papan tugas untuk melihat detailnya.</p>
+                    </div>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeViewModal()">Tutup</button>
+                    <button type="button" class="btn-primary" onclick="openEditModalFromView()">
+                        <i class="fa-solid fa-pen"></i>
+                        Edit Laporan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Task Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Laporan</h2>
+            </div>
+            <form id="editTaskForm" class="modal-body">
+                <input type="hidden" id="editTaskId">
+                
+                <div class="form-group">
+                    <label for="editTaskTitle">Judul Laporan <span class="required">*</span></label>
+                    <input type="text" id="editTaskTitle" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskDescription">Deskripsi <span class="required">*</span></label>
+                    <textarea id="editTaskDescription" rows="4" required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editStatusSelect">Status Pengerjaan <span class="required">*</span></label>
+                        <select id="editStatusSelect" required>
+                            <option value="belum">Belum Dikerjakan</option>
+                            <option value="sedang">Sedang Dikerjakan</option>
+                            <option value="selesai">Selesai</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editPrioritySelect">Level Prioritas <span class="required">*</span></label>
+                        <select id="editPrioritySelect" required>
+                            <option value="tinggi">Tinggi</option>
+                            <option value="sedang">Sedang</option>
+                            <option value="rendah">Rendah</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editAssigneeSelect">Ditugaskan Kepada</label>
+                        <select id="editAssigneeSelect">
+                            <option value="">Belum ditugaskan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editDueDate">Tanggal Target</label>
+                        <input type="date" id="editDueDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTaskNotes">Catatan Tambahan</label>
+                    <textarea id="editTaskNotes" rows="3" placeholder="Tambahkan catatan atau instruksi khusus..."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="editSendNotification" checked>
+                        <span>Kirim notifikasi ke petugas</span>
+                    </label>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal()">Batal</button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="js/admin.js"></script>
+    <script src="js/task-management.js"></script>
+</body>
+</html>
